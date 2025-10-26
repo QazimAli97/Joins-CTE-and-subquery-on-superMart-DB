@@ -1,0 +1,186 @@
+select * from Product
+select * from Sales
+select * from Customer
+
+--1)
+select Customer_Name, Product_Name, Quantity 
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p
+on s.Product_ID = p.Product_ID
+
+--2)
+
+select Category,sum(sales)[Total sales amount]
+from sales s
+inner join Product p
+on s.Product_ID = p.Product_ID
+group by Category
+order by [Total sales amount] desc
+
+--3)
+select Customer_Name,s.Customer_ID,sales[spend]
+from sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+where sales > (select AVG(sales) from sales)
+order  by sales
+
+
+--4)
+with cte as(
+select Region,sum(profit)[Total Profit]
+from Sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+group by Region
+)
+select * from cte
+where [Total Profit] > 50000
+
+--5)
+
+select top 3 Customer_Name,sum(sales)[Total Purchase amount] 
+from sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+group by Customer_Name
+order by [Total Purchase amount] desc
+
+--6)
+select distinct s.Customer_ID, Customer_Name, Region, count(s.customer_id)[Unique customer]
+from Customer c
+inner join sales s
+on c.Customer_ID = s.Customer_ID
+group by s.Customer_ID, Customer_Name, Region
+having count(s.customer_id) = 1
+order by region
+
+--7)
+select Product_Name,Category, sum(sales)[Total sales], 
+RANK() over (partition by category order by sum(sales) desc)[Rank]
+from sales s
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Product_Name, Category
+
+--8)
+select s.Product_ID,Product_Name
+from sales s
+inner join Product p
+on s.Product_ID = p.Product_ID
+where Quantity = 0 and Sales = 0 and Order_ID = 'null'
+
+--9)
+
+select MONTH(Order_Date)[Month Name],sum(Sales)[Total sales]
+from sales 
+where order_date > DATEADD(month,-6,'2017-12-30')
+group by month(Order_Date)
+order by [Month Name] 
+
+--10)
+select * from (
+select Product_Name,s.Product_ID, region,
+sum(profit)[Top profit] ,
+ROW_NUMBER() over (partition by region order by sum(profit)desc )[rank]
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Product_Name,Region,s.Product_ID
+) as sub
+where rank = 1
+
+
+--11)
+
+select Customer_Name,Category,sum(Quantity)[Total Quantity sold]
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Customer_Name,Category
+
+--12)
+select top 1 Category,sum(Profit)[Highest Revenue]
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Category
+order by [Highest Revenue] desc
+
+--13)
+select Product_Name,Region,count(Order_ID)[Order]
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Product_Name,Region
+having count(Order_ID) > 3
+order by count(Order_ID) desc
+
+--14)
+select Customer_Name, Product_Name,count(Order_ID)[Order]
+from Customer c
+inner join Sales s
+on c.Customer_ID = s.Customer_ID
+inner join Product p 
+on s.Product_ID = p.Product_ID
+group by Customer_Name,Product_Name
+having count(Order_ID) > 1
+
+
+--15)
+select Category,avg(profit)[avg profit margin]
+from Sales s
+inner join Product p
+on s.Product_ID = p.Product_ID
+group by Category
+
+--16)
+
+select * from (select Product_Name,MONTH(Order_Date)[Month name],year(Order_Date)[Year],
+sum(sales)[Top selling product],
+RANK() over(partition by month(Order_Date),year(Order_Date) order by sum(sales) desc)[rank]
+from sales s
+inner join Product p
+on s.Product_ID = p.Product_ID
+group by Product_Name,MONTH(Order_Date),year(Order_Date)
+)as sub
+where rank = '1'
+
+--17)
+select s.Customer_ID,Customer_Name 
+from sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+where year(order_date) is null
+
+--18)
+select Region,sum(discount)[Total Discount] from sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+group by Region
+
+--19)
+select Customer_Name,COUNT(Order_ID)[Total Order count] from sales s
+inner join Customer c
+on s.Customer_ID = c.Customer_ID
+group by Customer_Name
+having COUNT(Order_ID) > 10
+
+--20)
+select top 1 MONTH(Order_Date)[Month name],year(Order_Date)[Year],
+sum(sales)[Highest sales]
+from sales s
+inner join Product p
+on s.Product_ID = p.Product_ID
+group by MONTH(Order_Date),year(Order_Date)
+order by [Highest sales] desc
